@@ -1,10 +1,14 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const html = readFileSync(resolve(root, "index.html"), "utf8");
-const app = readFileSync(resolve(root, "src/App.jsx"), "utf8");
+const sourceDir = resolve(root, "src");
+const app = readdirSync(sourceDir, { recursive: true })
+  .filter((file) => /\.[jt]sx?$/.test(file))
+  .map((file) => readFileSync(resolve(sourceDir, file), "utf8"))
+  .join("\n");
 const styleData = readFileSync(resolve(root, "src/data/invitationStyles.ts"), "utf8");
 const vercel = JSON.parse(readFileSync(resolve(root, "vercel.json"), "utf8"));
 const outputDir = resolve(root, "dist");
